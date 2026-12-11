@@ -1,0 +1,61 @@
+@base = http://localhost:4000/api
+
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "giusha",
+  "email": "giusha@example.com",
+  "password": "secret123"
+}
+
+###
+
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "identifier": "giusha",
+  "password": "secret123"
+}
+
+###
+
+@token = {{login.response.body.token}}
+
+POST {{base}}/budgets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "December",
+  "monthlyIncome": 3000,
+  "startDate": "2026-12-01",
+  "endDate": "2026-12-31",
+  "allocations": [
+    { "category": "Housing", "percent": 40 },
+    { "category": "Food", "percent": 25 },
+    { "category": "Transport", "percent": 10 },
+    { "category": "Savings", "percent": 25 }
+  ]
+}
+
+###
+
+POST {{base}}/expenses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "category": "Food",
+  "amount": 42.5,
+  "description": "Groceries",
+  "spentOn": "2026-12-10",
+  "budgetId": 1
+}
+
+###
+
+GET {{base}}/dashboard
+Authorization: Bearer {{token}}

@@ -1,0 +1,77 @@
+### Manual API testing — open in VS Code with the "REST Client" extension and click "Send Request".
+### 1) Run "Login", copy the token into @token below.
+
+@baseUrl = http://localhost:5000/api
+@token = paste-token-here
+
+### Health
+GET {{baseUrl}}/health
+
+### Register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "nika",
+  "email": "nika@example.com",
+  "password": "Secret@123"
+}
+
+### Login (username or email)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "identifier": "demo",
+  "password": "Demo@1234"
+}
+
+### Current user
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### Categories
+GET {{baseUrl}}/categories
+Authorization: Bearer {{token}}
+
+### Dashboard
+GET {{baseUrl}}/dashboard
+Authorization: Bearer {{token}}
+
+### List expenses (filters optional)
+GET {{baseUrl}}/expenses?search=food
+Authorization: Bearer {{token}}
+
+### Create expense
+POST {{baseUrl}}/expenses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "amount": 12.5,
+  "description": "Lunch",
+  "date": "2026-12-11",
+  "categoryId": 2,
+  "budgetId": null
+}
+
+### List budgets
+GET {{baseUrl}}/budgets
+Authorization: Bearer {{token}}
+
+### Create budget (allocations must total 100)
+POST {{baseUrl}}/budgets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "January",
+  "monthlyIncome": 2500,
+  "startDate": "2027-01-01",
+  "endDate": "2027-01-31",
+  "allocations": [
+    { "categoryId": 1, "percentage": 40 },
+    { "categoryId": 2, "percentage": 30 },
+    { "categoryId": 7, "percentage": 30 }
+  ]
+}

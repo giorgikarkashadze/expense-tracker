@@ -1,0 +1,77 @@
+// Prisma schema — https://pris.ly/d/prisma-schema
+// To switch to PostgreSQL: change provider to "postgresql" and update DATABASE_URL in .env
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  budgets      Budget[]
+  expenses     Expense[]
+}
+
+model Category {
+  id          Int                @id @default(autoincrement())
+  name        String             @unique
+  color       String
+  sortOrder   Int                @default(0)
+  expenses    Expense[]
+  allocations BudgetAllocation[]
+}
+
+model Budget {
+  id            Int                @id @default(autoincrement())
+  name          String
+  monthlyIncome Float
+  startDate     DateTime
+  endDate       DateTime
+  userId        Int
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  allocations   BudgetAllocation[]
+  expenses      Expense[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([userId])
+}
+
+model BudgetAllocation {
+  id         Int      @id @default(autoincrement())
+  percentage Float
+  budgetId   Int
+  budget     Budget   @relation(fields: [budgetId], references: [id], onDelete: Cascade)
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  @@unique([budgetId, categoryId])
+}
+
+model Expense {
+  id          Int      @id @default(autoincrement())
+  amount      Float
+  description String
+  date        DateTime
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId  Int
+  category    Category @relation(fields: [categoryId], references: [id])
+  // Deleting a budget keeps its expenses, just unassigned
+  budgetId    Int?
+  budget      Budget?  @relation(fields: [budgetId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, date])
+  @@index([budgetId])
+}
